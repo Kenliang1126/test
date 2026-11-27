@@ -1,6 +1,23 @@
 import os
-from azure.identity import ClientSecretCredential
-from azure.keyvault.secrets import SecretClient
+from importlib import import_module
+
+try:
+    ClientSecretCredential = import_module("azure.identity").ClientSecretCredential
+except ModuleNotFoundError as exc:
+    if exc.name == "azure.identity":
+        raise ImportError(
+            "Azure Identity is missing. Install it with: python -m pip install azure-identity"
+        ) from exc
+    raise
+try:
+    SecretClient = import_module("azure.keyvault.secrets").SecretClient
+except ModuleNotFoundError as exc:
+    if exc.name in {"azure", "azure.keyvault", "azure.keyvault.secrets"}:
+        raise ImportError(
+            "Azure Key Vault Secrets is missing. Install it with: "
+            "python -m pip install azure-keyvault-secrets"
+        ) from exc
+    raise
 import sys
 import logging
 
